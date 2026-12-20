@@ -11,7 +11,7 @@ erDiagram
     EVENTS ||--o{ FACTS : "source_event_id"
     FACTS ||--o{ FACT_LINKS : "source_fact_id"
     FACTS ||--o{ FACT_LINKS : "target_fact_id"
-    FACTS ||--o{ FACT_OUTCOMES : "fact_id"
+    FACTS ||--o| FACT_OUTCOMES : "fact_id"
     FACTS ||--o{ FACT_HISTORY : "fact_id"
     FACTS ||--o{ RETRIEVAL_FEEDBACK : "fact_id"
     FACTS ||--o{ EMBEDDINGS : "owner_id"
