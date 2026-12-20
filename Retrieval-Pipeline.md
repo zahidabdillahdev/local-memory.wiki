@@ -55,6 +55,31 @@ flowchart TD
 
 These fields are additive. Existing result keys and the seven tool schemas do not change.
 
+The `local_memory_search` tool returns the four fields above once at the top level of its JSON response, alongside `count` and `results`. `abstention_reason` is `null` when results survive. CLI `search` output omits these top-level evidence fields; use the tool or `trace` for that layer.
+
+## Search controls and diagnostics
+
+| Control | Effect |
+|---|---|
+| `diagnostics=true` (CLI `--diagnostics`) | Adds per-row `signals` and `evidence` metadata |
+| `token_budget=N` (CLI `--token-budget N`) | Caps estimated tokens after deduplication |
+| `related_limit` (CLI `--related N`) | Attaches 0 to 5 linked facts per hit |
+| `historical=true` (CLI `--historical`) | Includes superseded facts and change-query predecessors |
+| `as_of`, `belief_as_of` | Valid-time and belief-time views |
+| `--adaptive-weights` | Opt-in query-profile RRF weights; lexical fallback keeps `min_vector=0.0` |
+
+Search classifies queries as `general`, `historical`, `change`, or `date_range`. Temporal scoring uses `occurred_at`, `learned_at`, and validity dates. Invalid or out-of-range date expressions are ignored. Change queries with superseded history enabled load predecessors through `superseded_by` and mark them with `supersession_of`, while keeping scope, trust, quarantine, and harmful-feedback checks.
+
+## Evaluation
+
+```bash
+python3 evals/recall_fixture.py --db ./local-memory-eval.db
+python3 -m core.eval_recall --db ./local-memory-eval.db \
+  --cases evals/recall_cases.json --warm-latency --json
+```
+
+The harness runs against a temporary database and reports recall@1/3/5/10, MRR, nDCG@10, negative pass rate, stale hit rate, duplicate rate, evidence coverage, tokens per recall, cold and warm latency, database size, and peak RAM. See [Recipes](Recipes#7-run-the-recall-evaluation-baseline) for the semantic setup step.
+
 ## Inspecting retrieval
 
 ```bash
@@ -82,11 +107,11 @@ The TUI tab `7 Context Preview` shows the same block with per-section budget bar
 | `hybrid_trust_weight` | `0.05` | Trust weight |
 | `associative_recall_enabled` | `true` | Bounded fact-link traversal during hybrid recall |
 | `associative_hops` | `2` | Traversal depth, clamped to 1 or 2 |
-| `temporal_arm_weight` | `0.0` | Temporal session boost; `0` disables |
+| `temporal_arm_weight` | `0.0` | Temporal boost for matching facts and sessions; `0` disables |
 | `entity_graph_weight` | `0.0` | Entity-graph boost; `0` disables |
 | `multilingual_fallback` | `false` | Indonesian semantic gate fallback |
 | `global_coverage_drop` | `true` | Return no context when query coverage is below the gate |
 
-The temporal parser understands common English and Indonesian expressions such as `last week`, `March 2023`, `minggu lalu`, `Maret lalu`, `2 weeks ago`, and `kemarin`. Duration questions like "how many months ago" do not trigger a temporal window.
+The temporal parser understands common English and Indonesian expressions such as `last week`, `March 2023`, `minggu lalu`, `Maret lalu`, `2 weeks ago`, and `kemarin`. Duration questions like "how many months ago" do not trigger a temporal window. Invalid or extreme expressions are ignored rather than failing the search.
 
 Full key reference: [docs/configuration.md](https://github.com/zahidabdillahdev/local-memory/blob/main/docs/configuration.md).

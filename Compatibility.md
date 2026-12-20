@@ -1,6 +1,6 @@
 # Compatibility
 
-`local-memory` v1.3.0 uses SQLite schema v22. Migrations are transactional and additive: existing facts, sessions, vectors, and fingerprint metadata are preserved. The full v18 to v22 chain has migration tests, and existing databases upgrade in place.
+`local-memory` v1.4.0 uses SQLite schema v22. Migrations are transactional and additive: existing facts, sessions, vectors, and fingerprint metadata are preserved. The full v18 to v22 chain has migration tests, and existing databases upgrade in place.
 
 | Surface | Supported | Notes |
 |---|---|---|

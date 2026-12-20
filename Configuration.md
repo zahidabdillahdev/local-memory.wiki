@@ -56,6 +56,22 @@ Exact and near duplicates refresh the existing row. High-confidence updates reti
 
 The retrieval keys, including fusion weights, temporal and entity-graph arms, associative recall, multilingual fallback, and gate thresholds, are documented in [Retrieval pipeline](Retrieval-Pipeline) and in the full [configuration reference](https://github.com/zahidabdillahdev/local-memory/blob/main/docs/configuration.md).
 
+## Recall controls
+
+Search and recall expose a few optional controls without changing the default output shape:
+
+| Control | Where | Effect |
+|---|---|---|
+| `diagnostics` | `local_memory_search`, CLI `--diagnostics` | Add `signals` and `evidence` metadata to each result row |
+| `token_budget` | search tool, CLI `--token-budget N` | Cap estimated tokens after deduplication |
+| `related_limit` | search tool, CLI `--related N` | Attach 0 to 5 linked facts per hit |
+| `historical` | search tool, CLI `--historical` | Include superseded facts for past-state questions |
+| `as_of`, `belief_as_of` | tool and CLI flags | Read valid-time or belief-time views |
+| `temporal_arm_weight` | config or `temporal_weight` | Opt-in temporal boost for matching facts and sessions |
+| `adaptive_weights` | store option, CLI `--adaptive-weights` | Opt-in query-profile RRF weights for experiments |
+
+`expose_operator_tools` adds `explain`, `improve`, `feedback`, `health`, and `review` tools. `health` and `review` are read-only. `feedback` writes stored retrieval feedback, and `improve` can write because its `dry_run` default is `false`.
+
 ## Embeddings
 
 Set up a mode from the CLI. The key itself stays in Hermes's secret scope; the plugin reads it through `agent.secret_scope.get_secret` and never reads `.env` files directly.
@@ -73,7 +89,7 @@ hermes local-memory setup --embedding=openai-compatible \
   --preset=openrouter --model=openai/text-embedding-3-small
 ```
 
-Available presets include `ollama`, `openrouter`, `openai`, `gemini`, `voyage`, `cohere`, `jina`, `mistral`, `together`, `fireworks`, `modelark`, and custom `--base-url` endpoints such as vLLM or LM Studio.
+Available presets include `ollama`, `openrouter`, `openai`, `gemini`, `voyage`, `cohere`, `jina`, `mistral`, `together`, `fireworks`, and custom `--base-url` endpoints such as vLLM or LM Studio.
 
 Local Hugging Face embeddings need the optional extra in the Python environment that runs Hermes:
 

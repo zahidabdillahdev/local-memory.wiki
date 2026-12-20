@@ -39,7 +39,7 @@ Optional embeddings are plain HTTP calls to the endpoint you configure. In the d
 
 Capture stores redacted turn events and extracted observations, then resolves them into facts through duplicate, conflict, and quarantine checks. Conflicts that cannot be decided automatically go to Pending for review. Recall is read-only and runs before the model call. It resolves the active scope, queries lexical FTS5 and optional vector candidates, fuses the lists, applies the signal gate, and builds the context block within `prefetch_char_limit`.
 
-The default tool surface stays at seven tools. Operator commands live in the CLI and TUI. Setting `expose_operator_tools: true` adds explain, improve, feedback, and read-only health and review tools.
+The default tool surface stays at seven tools. Operator commands live in the CLI and TUI. Setting `expose_operator_tools: true` adds explain, improve, feedback, health, and review tools. Health and review are read-only; feedback writes stored feedback, and improve can write because `dry_run` defaults to `false`.
 
 ## Scopes
 
@@ -75,7 +75,7 @@ stateDiagram-v2
 
 `active` facts are current. Reinforcements and feedback update trust and recall counters.
 
-A `superseded` fact was replaced by a newer fact, with `valid_to`, `superseded_by`, and `supersede_reason` set. History stays queryable when the temporal arm is enabled.
+A `superseded` fact was replaced by a newer fact, with `valid_to`, `superseded_by`, and `supersede_reason` set. History stays queryable through historical searches, change queries with superseded lineage enabled, or an enabled temporal arm.
 
 A `retired` fact was forgotten or archived. Soft archive keeps provenance in `fact_history`.
 

@@ -151,4 +151,41 @@ hermes local-memory session purge <session_id> --yes --include-facts
 
 Durable facts stay unless `--include-facts` is passed. With that flag, related history, links, outcomes, embeddings, FTS rows, and retrieval feedback for those facts are removed too. `recall_metrics` rows remain because they hold only query hashes, lengths, timings, counts, and modes. Existing backups still contain the data; rotate or purge them separately. After a large purge, run `hermes local-memory compact`.
 
+## 7. Run the recall evaluation baseline
+
+Use a fresh temporary database, never the live profile.
+
+```bash
+python3 evals/recall_fixture.py --db ./local-memory-eval.db
+python3 -m core.eval_recall --db ./local-memory-eval.db \
+  --cases evals/recall_cases.json --warm-latency --json
+```
+
+The fixture stores no vectors. For a semantic run, embed its facts and summaries first with the same config passed to `--semantic`, then run:
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+from core.embeddings import EmbeddingIndex, build_embedder
+from core.store import MemoryStore
+
+config = json.loads(Path("eval-config.json").read_text(encoding="utf-8"))
+embedder = build_embedder(config)
+if embedder is None or not embedder.is_available():
+    raise SystemExit("embedding config is not available")
+store = MemoryStore("local-memory-eval.db")
+index = EmbeddingIndex(store.db_path, embedder)
+try:
+    print(index.backfill())
+finally:
+    index.close()
+    store.close()
+PY
+
+python3 -m core.eval_recall --db ./local-memory-eval.db \
+  --cases evals/recall_cases.json --semantic --config ./eval-config.json \
+  --warm-latency --json
+```
+
 Full recipes with expected output and caveats: [docs/RECIPES.md](https://github.com/zahidabdillahdev/local-memory/blob/main/docs/RECIPES.md).

@@ -1,6 +1,6 @@
 # Schema
 
-`local-memory` v1.3.0 uses SQLite schema v22. The database is a single file with WAL and `0600` permissions. Migrations are transactional and additive, and the v18 to v22 chain is covered by migration tests.
+`local-memory` v1.4.0 uses SQLite schema v22. The database is a single file with WAL and `0600` permissions. Migrations are transactional and additive, and the v18 to v22 chain is covered by migration tests.
 
 The diagram shows the core tables and a subset of their columns. Tables such as `meta`, `schema_migrations`, `jobs`, `recall_metrics`, `scopes`, `session_scopes`, `workspaces`, `consolidation_runs`, and `pipeline_runs` exist as well.
 

@@ -2,6 +2,8 @@
 
 `local-memory` is a local-first persistent memory provider for [Hermes Agent](https://github.com/NousResearch/hermes-agent). It keeps durable facts, redacted conversation turns, session summaries, optional embeddings, graph links, and retrieval feedback in one SQLite file. Recall runs deterministically without an LLM call, and the CLI and TUI expose what was stored, recalled, and skipped.
 
+Version 1.4.0 adds evidence-aware diagnostics, temporal intent and lineage, and a repeatable recall evaluation harness.
+
 ## Documentation
 
 | Page | What it covers |
@@ -14,7 +16,7 @@
 | [Compatibility](Compatibility) | Supported Hermes, Python, SQLite, and platform versions |
 | [Security](Security) | Threat model, privacy behavior, and trust boundaries |
 | [FAQ](FAQ) | Short answers to common questions |
-| [Version history](Version-History) | Releases from v1.0.0 to v1.3.0 |
+| [Version history](Version-History) | Releases from v1.0.0 to v1.4.0 |
 
 ## Quick start
 
