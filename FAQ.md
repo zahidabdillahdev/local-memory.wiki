@@ -83,4 +83,4 @@ hermes local-memory health --json
 
 ## Which versions does it support?
 
-Hermes Agent `>=0.21.6`, Python `3.10` to `3.13`, SQLite with FTS5 from the standard library, and schema v22. See [Compatibility](Compatibility).
+Hermes Agent `>=0.21.6`, Python `3.10` to `3.13`, SQLite with FTS5 from the standard library, and schema v23. See [Compatibility](Compatibility).

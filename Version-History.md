@@ -1,6 +1,6 @@
 # Version history
 
-Releases from the first public debut to v1.4.0. Dates come from the changelog.
+Releases from the first public debut to v1.5.0. Dates come from the changelog.
 
 ```mermaid
 timeline
@@ -12,6 +12,7 @@ timeline
         Dec 11 : v1.2.0 schema v22 and performance
         Dec 16 : v1.3.0 evolution coverage and observability
         Dec 20 : v1.4.0 evidence-aware recall and evaluation
+        Dec 26 : v1.5.0 schema v23 and settings parity
 ```
 
 | Version | Date | Highlights |
@@ -26,6 +27,7 @@ timeline
 | v1.2.0 | 2026-12-11 | Schema v22 narrows FTS triggers to indexed columns. Hot-path performance work, local embedding updates, Review Center refinements. |
 | v1.3.0 | 2026-12-16 | Post-write evolution queued from every fact-create and supersede path, with read-only observability in `stats`, `health`, and the TUI. Review detail metadata and Health evolution section. Schema stays v22. |
 | v1.4.0 | 2026-12-20 | Evidence-aware recall diagnostics and token budget, temporal intent and supersession lineage, opt-in query-profile weights, recall evaluation harness, faster local vector search, and refreshed English and Chinese documentation. Schema stays v22. |
+| v1.5.0 | 2026-12-26 | Schema v23 adds `observations.valid_to` so extracted expiry times survive review and approval. Settings surface parity, CLI and tool error fixes, recall and prefetch fixes, shared path helper, `MemoryStore` and provider module splits, and refreshed English and Chinese documentation. |
 
 ## Where to read more
 

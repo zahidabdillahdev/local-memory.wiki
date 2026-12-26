@@ -1,6 +1,6 @@
 # Schema
 
-`local-memory` v1.4.0 uses SQLite schema v22. The database is a single file with WAL and `0600` permissions. Migrations are transactional and additive, and the v18 to v22 chain is covered by migration tests.
+`local-memory` v1.5.0 uses SQLite schema v23. The database is a single file with WAL and `0600` permissions. Migrations are transactional and additive, and the v18 to v23 chain is covered by migration tests.
 
 The diagram shows the core tables and a subset of their columns. Tables such as `meta`, `schema_migrations`, `jobs`, `recall_metrics`, `scopes`, `session_scopes`, `workspaces`, `consolidation_runs`, and `pipeline_runs` exist as well.
 
@@ -38,6 +38,7 @@ erDiagram
         text text
         text type
         text status
+        text valid_to
         int resolved_fact_id
     }
     FACTS {
@@ -91,7 +92,7 @@ erDiagram
 
 `facts` is the durable memory table. It carries the text, category, importance, confidence, trust, trust tier, temporal fields (`valid_from`, `valid_to`, `recorded_at`, `occurred_at`, `learned_at`), supersession pointers, and source event lineage. `facts_fts` is the FTS5 index.
 
-`observations` holds candidate facts extracted from turns before they resolve. Status values include pending and candidate states, and rows can reference a target fact through `resolved_fact_id` or a conflict partner through `conflicts_with`.
+`observations` holds candidate facts extracted from turns before they resolve. Status values include pending and candidate states, and rows can reference a target fact through `resolved_fact_id` or a conflict partner through `conflicts_with`. The nullable `valid_to` column preserves an extracted expiry through the review queue; approval and auto-accept carry it into the created fact, and `merge_pending_observation()` prefers the observation's `valid_to` with fallback to the target fact's.
 
 `fact_history` is the audit trail for add, update, supersede, forget, restore, and evolution actions. `fact_links` stores typed edges between facts with relation, weight, confidence, validity window, and reinforcement counters. `fact_outcomes` records verified outcomes and evidence.
 
@@ -100,6 +101,10 @@ erDiagram
 `retrieval_feedback` stores helpful, unhelpful, harmful, and stale signals per fact. Queries are stored redacted and the table has no session id.
 
 `session_summaries` holds the L1 summary and card for each session, mirrored into `session_summaries_fts`.
+
+## Schema v23 change
+
+Schema v23 adds a nullable `observations.valid_to TEXT` column. The migration is additive and idempotent: existing observation rows keep `NULL` and are not rewritten, and `schema_migrations` records version 23.
 
 ## Schema v22 change
 

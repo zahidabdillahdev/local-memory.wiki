@@ -2,7 +2,7 @@
 
 `local-memory` is a local-first persistent memory provider for [Hermes Agent](https://github.com/NousResearch/hermes-agent). It keeps durable facts, redacted conversation turns, session summaries, optional embeddings, graph links, and retrieval feedback in one SQLite file. Recall runs deterministically without an LLM call, and the CLI and TUI expose what was stored, recalled, and skipped.
 
-Version 1.4.0 adds evidence-aware diagnostics, temporal intent and lineage, and a repeatable recall evaluation harness.
+Version 1.5.0 adds observation expiry preservation, settings surface parity, review and recall fixes, and a cleaner module layout.
 
 ## Documentation
 
@@ -12,11 +12,11 @@ Version 1.4.0 adds evidence-aware diagnostics, temporal intent and lineage, and 
 | [Retrieval pipeline](Retrieval-Pipeline) | How a prompt becomes injected context, evidence tiers, and tuning |
 | [Configuration](Configuration) | Config keys, embedding modes, extraction, retention, and backups |
 | [Recipes](Recipes) | Copy-paste setups for offline, Ollama, BYOK, isolation, sync, and purge |
-| [Schema](Schema) | Core tables and relationships in SQLite schema v22 |
+| [Schema](Schema) | Core tables and relationships in SQLite schema v23 |
 | [Compatibility](Compatibility) | Supported Hermes, Python, SQLite, and platform versions |
 | [Security](Security) | Threat model, privacy behavior, and trust boundaries |
 | [FAQ](FAQ) | Short answers to common questions |
-| [Version history](Version-History) | Releases from v1.0.0 to v1.4.0 |
+| [Version history](Version-History) | Releases from v1.0.0 to v1.5.0 |
 
 ## Quick start
 
@@ -40,7 +40,7 @@ hermes local-memory doctor --json
 ```mermaid
 flowchart LR
     A[Hermes Agent]:::entry --> B[local-memory provider]:::core
-    B --> C[(local_memory.db<br/>WAL · 0600 · schema v22)]:::core
+    B --> C[(local_memory.db<br/>WAL · 0600 · schema v23)]:::core
     B -. optional .-> E[Embedding endpoint]:::opt
     B -. opt-in cold path .-> L[Hermes model provider]:::opt
 

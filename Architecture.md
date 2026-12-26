@@ -8,7 +8,7 @@ flowchart TD
     P --> W[Capture turns<br/>Archive events and apply rules]:::read
     P --> M[Memory tools<br/>Read and write scoped facts]:::read
     P -.-> J[Background worker<br/>Queued extraction and upkeep]:::opt
-    W & M & J --> D[(Single SQLite file<br/>WAL · 0600 · schema v22)]:::core
+    W & M & J --> D[(Single SQLite file<br/>WAL · 0600 · schema v23)]:::core
     D --> R[Read within scope<br/>Global · project · agent · task]:::read
     R --> A[Automatic prefetch<br/>Facts, sessions and profile]:::read
     R --> S[local_memory_search<br/>Lexical or hybrid fact search]:::read
@@ -27,9 +27,9 @@ flowchart TD
 
 Hermes Agent integrates through lifecycle hooks and seven default tools: `local_memory_search`, `local_memory_add`, `local_memory_update`, `local_memory_forget`, `local_memory_record_outcome`, `local_memory_search_sessions`, and `local_memory_search_events`.
 
-The provider orchestrates capture and recall inside the Hermes process. It resolves scopes, runs retrieval, writes facts, queues background jobs, and enforces the context budget.
+The provider orchestrates capture and recall inside the Hermes process. It resolves scopes, runs retrieval, writes facts, queues background jobs, and enforces the context budget. The repository-root `__init__.py` stays the public provider entrypoint with `handle_tool_call()` as the single dispatcher; tool handlers live in `core/provider_tools_facts.py`, `core/provider_tools_retrieval.py`, `core/provider_tools_review.py`, and `core/provider_tools_admin.py`, with schemas in `core/provider_tool_schemas.py`, config helpers in `core/provider_config.py`, and shared imports in `core/provider_common.py`. `core/store.py` is the public `MemoryStore` entrypoint composed from `core/store_schema.py`, `core/store_facts.py`, `core/store_search.py`, `core/store_graph.py`, and `core/store_admin.py`, with shared helpers in `core/store_common.py`.
 
-One SQLite file holds the durable state: facts, fact history, links, outcomes, events, event chunks, observations, session summaries, embeddings, retrieval feedback, jobs, recall metrics, and scopes. The file uses WAL mode and `0600` permissions. Schema v22 is the current version.
+One SQLite file holds the durable state: facts, fact history, links, outcomes, events, event chunks, observations, session summaries, embeddings, retrieval feedback, jobs, recall metrics, and scopes. The file uses WAL mode and `0600` permissions. Schema v23 is the current version. It adds a nullable `observations.valid_to` column so extracted expiry times survive the pending-observation queue.
 
 The background worker runs bounded jobs: extraction, post-write fact evolution, dream, consolidation, session summaries, and retention. Jobs use leases, heartbeats, stale-job recovery, and dead-letter handling, so a crashed process does not leave a job running forever.
 
@@ -89,7 +89,7 @@ Pinned rules are protected. `local_memory_forget` returns `FACT_PINNED` instead 
 
 All durable state is one SQLite database with WAL and `0600` permissions. Backups use `hermes local-memory backup`, keep SHA-256 sidecars, and store in a `0700` directory. Restore is a dry run until `--yes`. `--replace` creates a verified safety backup first and refuses while another process holds the database file.
 
-Migrations are transactional and additive. Schema v22 changed two FTS triggers so they fire only when indexed columns change. Existing databases open and upgrade in place without data loss.
+Migrations are transactional and additive. Schema v22 changed two FTS triggers so they fire only when indexed columns change. Schema v23 adds `observations.valid_to` without rewriting existing rows. Existing databases open and upgrade in place without data loss.
 
 ## Optional cold path
 

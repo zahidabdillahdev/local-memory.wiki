@@ -2,7 +2,7 @@
 
 `local-memory` reads `local_memory.json` from the active Hermes profile home, usually `~/.hermes/local_memory.json`. A relative `db_path` resolves against that directory, and environment variables in `db_path` are expanded. The file is written with `0600` permissions. It stores the names of credential variables, never their values.
 
-Use `hermes local-memory setup` for mode changes. Hand editing the file is easy to get wrong, and `setup` keeps the keys aligned with the mode you pick.
+Use `hermes local-memory setup` for mode changes. Hand editing the file is easy to get wrong, and `setup` keeps the keys aligned with the mode you pick. The settings surface (`CONFIG_SCHEMA` and `read_config_fields()`) reads the same `DEFAULT_CONFIG` source as `local_memory.json`, and the legacy `get_config_schema()` covers all configured keys. Boolean flags accept `true`/`false`, `yes`/`no`, `on`/`off`, and `1`/`0`.
 
 ## Embedding modes
 
@@ -23,6 +23,8 @@ Switching modes preserves facts, history, and links. Only embeddings for future 
 | `prefetch_limit` | `5` | Maximum facts injected per turn |
 | `session_prefetch_limit` | `5` | Maximum session summaries injected per turn; `0` disables |
 | `prefetch_char_limit` | `6000` | Character budget for the recall block |
+| `prefetch_relative_floor` | `0.6` | Drop hybrid prefetch facts scoring below this fraction of the best match; `0` disables |
+| `prefetch_expand_linked` | `true` | Expand linked facts during prefetch when they fit the budget |
 | `session_summary_chars` | `300` | Summary characters per session |
 | `session_card_chars` | `250` | Card characters per session |
 | `evidence_reserve_chars` | `900` | Budget reserved for L2 turn evidence |
@@ -70,7 +72,9 @@ Search and recall expose a few optional controls without changing the default ou
 | `temporal_arm_weight` | config or `temporal_weight` | Opt-in temporal boost for matching facts and sessions |
 | `adaptive_weights` | store option, CLI `--adaptive-weights` | Opt-in query-profile RRF weights for experiments |
 
-`expose_operator_tools` adds `explain`, `improve`, `feedback`, `health`, and `review` tools. `health` and `review` are read-only. `feedback` writes stored retrieval feedback, and `improve` can write because its `dry_run` default is `false`.
+`expose_operator_tools` adds `explain`, `improve`, `feedback`, `health`, and `review` tools. `health` and `review` are read-only. `feedback` writes stored retrieval feedback, and `improve` can write because its `dry_run` default is `false`. The `local_memory_search_events` tool accepts `max_chars` (100 to 2000, default 500).
+
+Pending observations keep an extracted expiry in `observations.valid_to`. Approving or auto-accepting carries it into the created fact, and review merges prefer the observation's `valid_to` with fallback to the target fact's.
 
 ## Embeddings
 

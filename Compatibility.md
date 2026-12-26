@@ -1,6 +1,6 @@
 # Compatibility
 
-`local-memory` v1.4.0 uses SQLite schema v22. Migrations are transactional and additive: existing facts, sessions, vectors, and fingerprint metadata are preserved. The full v18 to v22 chain has migration tests, and existing databases upgrade in place.
+`local-memory` v1.5.0 uses SQLite schema v23. Migrations are transactional and additive: existing facts, sessions, vectors, observations, and fingerprint metadata are preserved. The full v18 to v23 chain has migration tests, and existing databases upgrade in place.
 
 | Surface | Supported | Notes |
 |---|---|---|
@@ -13,7 +13,7 @@
 | macOS | Apple Silicon and Intel | Local embedding device defaults to `mps` with CPU fallback |
 | Linux | x86_64 and arm64 | CPU local embeddings |
 | Embeddings | FTS5-only, OpenAI-compatible, local Hugging Face models | Optional; local Hugging Face needs the `local-embeddings` extra |
-| Schema | v22 | v18 to v22 migration chain is tested |
+| Schema | v23 | v18 to v22 to v23 migration chain is tested |
 
 ## Hermes integration points
 

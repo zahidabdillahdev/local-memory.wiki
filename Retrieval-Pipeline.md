@@ -35,7 +35,7 @@ flowchart TD
 4. Fusion uses Reciprocal Rank Fusion with calibrated features: vector weight `0.45`, BM25 `0.30`, importance `0.10`, recency `0.10`, and trust `0.05` by default. Anchors and a signal gate drop weak matches. The relative margin trims candidates that trail a stronger result.
 5. Optional channels can add candidates: associative fact-link traversal (default on, `associative_recall_enabled: true`), temporal windows (`temporal_arm_weight`, default `0`), and entity-graph expansion (`entity_graph_weight`, default `0`). None of these channels calls an LLM.
 6. Fact selection checks history, trust, mirrors, quarantine state, and feedback. Pinned facts and bounded linked facts are included when they fit.
-7. Session summaries and the peer profile are added when relevant. Duplicates are removed and the block is cut to `prefetch_char_limit` (default `6000` characters). If nothing fits, the provider returns no context instead of a partial block.
+7. Session summaries and the peer profile are added when relevant. Hybrid fact candidates that score far below the best match are dropped before selection (`prefetch_relative_floor`, default `0.6`; `0` disables), and linked-fact expansion can be disabled with `prefetch_expand_linked: false`. Duplicates are removed and the block is cut to `prefetch_char_limit` (default `6000` characters). If nothing fits, the provider returns no context instead of a partial block.
 8. The result carries `evidence_tier` and, when empty, `abstention_reason`.
 
 ## Evidence tiers and abstention
@@ -55,7 +55,7 @@ flowchart TD
 
 These fields are additive. Existing result keys and the seven tool schemas do not change.
 
-The `local_memory_search` tool returns the four fields above once at the top level of its JSON response, alongside `count` and `results`. `abstention_reason` is `null` when results survive. CLI `search` output omits these top-level evidence fields; use the tool or `trace` for that layer.
+The `local_memory_search` tool returns the four fields above once at the top level of its JSON response, alongside `ok`, `mode`, `count`, `results`, and `untrusted_notice`. `abstention_reason` is `null` when results survive. CLI `search` output omits these top-level evidence fields; use the tool or `trace` for that layer.
 
 ## Search controls and diagnostics
 
@@ -99,6 +99,8 @@ The TUI tab `7 Context Preview` shows the same block with per-section budget bar
 | `prefetch_limit` | `5` | Maximum facts injected per turn |
 | `session_prefetch_limit` | `5` | Maximum session summaries injected per turn; `0` disables |
 | `prefetch_char_limit` | `6000` | Character budget for the recall block |
+| `prefetch_relative_floor` | `0.6` | Drop hybrid prefetch facts scoring below this fraction of the best match; `0` disables |
+| `prefetch_expand_linked` | `true` | Expand linked facts during prefetch when they fit |
 | `evidence_reserve_chars` | `900` | Budget reserved for L2 turn evidence |
 | `hybrid_vector_weight` | `0.45` | Vector weight in fact fusion |
 | `hybrid_bm25_weight` | `0.30` | BM25 weight in fact fusion |

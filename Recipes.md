@@ -1,6 +1,6 @@
 # Recipes
 
-Copy-paste configurations for common setups. Every recipe uses the same SQLite file and schema v22. Switching modes keeps existing facts. Before a mode change, a backup is cheap:
+Copy-paste configurations for common setups. Every recipe uses the same SQLite file and schema v23. Switching modes keeps existing facts. Before a mode change, a backup is cheap:
 
 ```bash
 hermes local-memory backup
